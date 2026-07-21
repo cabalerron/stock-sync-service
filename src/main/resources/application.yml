@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: stock-sync-service
+
+  datasource:
+    url: jdbc:h2:mem:stocksync;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+# --- Application-specific config ---
+stock-sync:
+  scheduler:
+    cron: "*/10 * * * * *"     # every 10 seconds
+  vendor-a:
+    base-url: http://localhost:${server.port}/vendor-a-mock
+    products-path: /products
+  vendor-b:
+    csv-path: /tmp/vendor-b/stock.csv
+
+logging:
+  level:
+    com.example.stocksync: INFO
+  file:
+    name: logs/stock-sync-service.log
+    max-size: 10MB
+    max-history: 30
+    total-size-cap: 1GB
