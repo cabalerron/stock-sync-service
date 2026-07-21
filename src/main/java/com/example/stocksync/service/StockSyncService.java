@@ -1,3 +1,11 @@
+/*
+ * Module Name  : StockSyncService.java
+ * Description  : Service for synchronizing stock information across different vendor sources.
+ * --------------------------------------------------------------------------------
+ * Modification History
+ * Date         Version     Author          Description
+ * 07/21/2026   00.001      SyntaxErron     Initial creation
+ */
 package com.example.stocksync.service;
 
 import com.example.stocksync.dto.VendorProduct;
@@ -14,6 +22,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * StockSyncService
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -22,12 +33,18 @@ public class StockSyncService {
     private final List<VendorClient> vendorClients;
     private final ProductRepository productRepository;
 
+    /**
+     * Scheduled method to sync stock information across all vendors.
+     */
     @Scheduled(cron = "${stock-sync.scheduler.cron}")
     public void scheduledSync() {
         log.info("Starting scheduled stock sync for {} vendor(s)", vendorClients.size());
         syncAllVendors();
     }
 
+    /**
+     * Syncs products from all vendors.
+     */
     public void syncAllVendors() {
         for (VendorClient client : vendorClients) {
             try {
@@ -39,6 +56,10 @@ public class StockSyncService {
         }
     }
 
+    /**
+     * Syncs products from a specific vendor. Fetches products and upserts them into the database.
+     * @param client
+     */
     @Transactional
     public void syncVendor(VendorClient client) {
         List<VendorProduct> fetched = client.fetchProducts();
@@ -49,6 +70,10 @@ public class StockSyncService {
         }
     }
 
+    /**
+     * Upserts a VendorProduct into the database and detects if it has gone out of stock.
+     * @param vendorProduct
+     */
     private void upsertAndDetectZeroStock(VendorProduct vendorProduct) {
         Product existing = productRepository
                 .findBySkuAndVendor(vendorProduct.sku(), vendorProduct.vendor())
